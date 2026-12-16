@@ -21,6 +21,41 @@ describe('command line', () => {
 		assert.match(unknown.stderr, /npx pptforge preview/)
 	})
 
+	it('prints help and its version', () => {
+		const help = run(['--help'])
+		assert.equal(help.status, 0)
+		assert.match(help.stdout, /npx pptforge build/)
+		const version = run(['--version'])
+		assert.equal(version.status, 0)
+		assert.match(version.stdout, /^\d+\.\d+\.\d+\n$/)
+	})
+
+	it('gives a script all of its arguments, flags too', async () => {
+		const dir = await mkdtemp(path.join(tmpdir(), 'build-'))
+		await writeFile(path.join(dir, 'args.cjs'), 'console.log(JSON.stringify(process.argv.slice(2)))\n')
+		const result = run(['build', path.join(dir, 'args.cjs'), 'a', '--out', 'x.pptx', '--force', 'b'], { cwd: dir })
+		assert.equal(result.status, 0, result.stderr)
+		assert.deepEqual(JSON.parse(result.stdout), ['a', '--out', 'x.pptx', '--force', 'b'])
+	})
+
+	it('explains a brand folder which is missing or broken, without a stack trace', async () => {
+		const dir = await mkdtemp(path.join(tmpdir(), 'brand-'))
+		const missing = run(['brand-check', path.join(dir, 'nothere')])
+		assert.equal(missing.status, 1)
+		assert.match(missing.stderr, /does not exist/)
+		assert.doesNotMatch(missing.stderr, /\n\s+at /)
+		await writeFile(path.join(dir, 'brand.json'), '{')
+		assert.match(run(['brand-check', dir]).stderr, /not valid JSON/)
+		await writeFile(path.join(dir, 'brand.json'), '{"name":"x","logos":{}}')
+		const noColors = run(['brand-check', dir])
+		assert.equal(noColors.status, 1)
+		assert.match(noColors.stderr, /has no "colors"/)
+		await writeFile(path.join(dir, 'brand.json'), JSON.stringify({ name: 'x', colors: { ink: '#111111', background: 'FFFFFF' }, textPairs: [['ink', 'background']], logos: { aspect: 4 } }))
+		const badHex = run(['brand-check', dir])
+		assert.equal(badHex.status, 1)
+		assert.doesNotMatch(badHex.stdout + badHex.stderr, /NaN/)
+	})
+
 	it('builds a script which imports pptforge from a folder where it is not installed', { skip: major < 20 || (major === 20 && minor < 6) }, async () => {
 		const dir = await mkdtemp(path.join(tmpdir(), 'build-'))
 		await writeFile(path.join(dir, 'deck.mjs'), "import PPTForge from 'pptforge'\nconst pptx = new PPTForge()\npptx.addSlide({ title: 'Hi' })\nawait pptx.writeFile({ fileName: process.argv[2] })\n")
