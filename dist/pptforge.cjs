@@ -1,4 +1,4 @@
-/*! PPTForge 1.3.1 | MIT License | https://github.com/gyan-sharma/pptforge */
+/*! PPTForge 1.3.2 | MIT License | https://github.com/gyan-sharma/pptforge */
 'use strict';
 
 var JSZip = require('jszip');
@@ -7,7 +7,7 @@ function _interopDefault (e) { return e && e.__esModule ? e : { default: e }; }
 
 var JSZip__default = /*#__PURE__*/_interopDefault(JSZip);
 
-var version = "1.3.1";
+var version = "1.3.2";
 
 /** Every preset shape of PowerPoint, plus `custGeom` for custom ones (named as in OOXML, see ST_ShapeType) */
 const SHAPE_NAMES = [

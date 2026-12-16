@@ -16,7 +16,7 @@ There are several ways to make a `.pptx` file from code. They differ in language
 | Skill and `llms.txt` for AI agents | Yes | | | |
 | Brand folder and command line | Yes, `npx pptforge` | No | | |
 | Connectors which stay attached | Yes, `addConnector()` | No | Yes | No |
-| Latest release | 1.3.1, December 2026 | 4.0.1, June 2025 | 1.0.2, August 2024 | Marp CLI September 2026, Slidev December 2026 |
+| Latest release | 1.3.2, December 2026 | 4.0.1, June 2025 | 1.0.2, August 2024 | Marp CLI September 2026, Slidev December 2026 |
 | License | MIT | MIT | MIT | MIT |
 
 Release dates were checked on npm and PyPI on 16 December 2026. An empty cell means the feature is not part of that tool's own documentation as far as this page knows, not that it cannot be done with more code.
@@ -29,7 +29,7 @@ PPTForge is the actively maintained, more capable successor to [PptxGenJS](https
 
 | | PPTForge | PptxGenJS |
 | --- | --- | --- |
-| Latest release | 1.3.1, 16 December 2026 | 4.0.1, 26 June 2025 |
+| Latest release | 1.3.2, 16 December 2026 | 4.0.1, 26 June 2025 |
 | Last change to the main branch | 16 December 2026 | 26 June 2025 |
 | Open issues and pull requests | 0 | 240 issues and 84 pull requests |
 

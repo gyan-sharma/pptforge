@@ -2,6 +2,16 @@
 
 What changed in each version of PPTForge. Versions follow [semantic versioning](https://semver.org).
 
+## 1.3.2
+
+### New
+
+- The command line can be installed with Homebrew: `brew install gyan-sharma/tap/pptforge`. After that it is `pptforge build deck.mjs`, without `npx`.
+
+### Website
+
+- The size of the picture which social networks show is the real one, 1280 by 640.
+
 ## 1.3.1
 
 ### Fixed
