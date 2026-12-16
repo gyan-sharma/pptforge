@@ -62,7 +62,7 @@
 	"jsdelivr": "./dist/pptforge.min.js",
 	"unpkg": "./dist/pptforge.min.js",
 	"bin": {
-		"pptforge": "./bin/pptforge.mjs"
+		"pptforge": "bin/pptforge.mjs"
 	},
 	"files": [
 		"bin",
