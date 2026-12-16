@@ -371,3 +371,43 @@ describe('chart files', () => {
 		assert.deepEqual(warnings, ['Slide 2, "Sales": Invalid color: "nope". Using "000000" (use 6-digit hex like \'FF3399\', or `pptx.SchemeColor`)'])
 	})
 })
+
+describe('values which cannot be shown', () => {
+	it('are reported for a scatter series which is longer than the X values', async () => {
+		const warnings = collect()
+		const { xml } = await chart('scatter', [{ name: 'X', values: [1, 2] }, { name: 'Y', values: [5, 6, 7, 8] }])
+		assert.match(xml, /<c:yVal>.*?<c:ptCount val="2"\/>/)
+		assert.deepEqual(warnings, ['Series "Y" has 4 values, but the first series, which has the X values, has 2. Only the first 2 are shown'])
+	})
+
+	it('leave a table cell empty, with one warning', async () => {
+		const warnings = []
+		PPTForge.onWarning = (message) => warnings.push(message)
+		const pptx = new PPTForge()
+		pptx.addSlide().addTable([[1, 0 / 0, Infinity]], { x: 1, y: 1, w: 6 })
+		const deck = await exportDeck(pptx)
+		assert.doesNotMatch(deck.read('ppt/slides/slide1.xml'), /NaN|Infinity/)
+		assert.equal(warnings.length, 1)
+		assert.match(warnings[0], /not a number/)
+	})
+})
+
+describe('text and sizes which were lost', () => {
+	it('keeps the line break of text copied from Word or PowerPoint', async () => {
+		const pptx = new PPTForge()
+		pptx.addSlide().addText('line1\u000Bline2\nnext', { x: 1, y: 1, w: 3, h: 1 })
+		const xml = (await exportDeck(pptx)).read('ppt/slides/slide1.xml')
+		assert.match(xml, /<a:t>line1<\/a:t><\/a:r><a:br>.*?<\/a:br><a:r>.*?<a:t>line2<\/a:t>/)
+		assert.equal(count(xml, '<a:p>'), 2)
+	})
+
+	it('uses the new size of a layout which is defined again while it is in use', async () => {
+		const pptx = new PPTForge()
+		pptx.defineLayout({ name: 'A', width: 10, height: 5 })
+		pptx.layout = 'A'
+		pptx.defineLayout({ name: 'A', width: 8, height: 6 })
+		pptx.addSlide()
+		assert.deepEqual(pptx.presLayout, { name: 'A', width: 8, height: 6 })
+		assert.match((await exportDeck(pptx)).read('ppt/presentation.xml'), /<p:sldSz cx="7315200" cy="5486400"/)
+	})
+})
