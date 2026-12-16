@@ -1,0 +1,47 @@
+{
+  "$comment": "DUMMY BRAND. Replace every value with your own brand, then run: npx pptforge brand-check. Decks read colours, fonts and logos from here and nowhere else.",
+  "name": "Your Company",
+  "fonts": {
+    "heading": "Arial",
+    "body": "Arial",
+    "$comment": "Use fonts that are installed where the deck is opened (PowerPoint, Keynote, Google Slides). A weight such as SemiBold is a font face: set fontWeight 600 with the font name, and install that face."
+  },
+  "colors": {
+    "primary": "0F766E",
+    "deep": "134E4A",
+    "secondary": "4F46E5",
+    "tertiary": "99C9C2",
+    "tint": "E3F1EF",
+    "surface": "F4F7F6",
+    "ink": "102A43",
+    "muted": "52606D",
+    "line": "D9E2EC",
+    "background": "FFFFFF",
+    "onDark": "FFFFFF",
+    "positive": "1B7F4B",
+    "negative": "A12C2C",
+    "warning": "8A5A00"
+  },
+  "chartSeries": ["primary", "secondary", "deep", "muted", "positive"],
+  "logos": {
+    "onLight": "logos/logo-on-light.svg",
+    "onDark": "logos/logo-on-dark.svg",
+    "icon": "logos/icon.svg",
+    "aspect": 4,
+    "$comment": "aspect is width divided by height of the horizontal logo. Wrong aspect squashes the logo."
+  },
+  "textPairs": [
+    ["ink", "background", 4.5],
+    ["muted", "background", 4.5],
+    ["primary", "background", 4.5],
+    ["ink", "surface", 4.5],
+    ["onDark", "deep", 4.5],
+    ["onDark", "primary", 4.5],
+    ["ink", "tint", 4.5]
+  ],
+  "rules": [
+    "Primary colour for what matters, greys for the rest. Secondary and tertiary support it and never replace it.",
+    "Status colours (positive, negative, warning) only for status, always with a word or icon.",
+    "Logo: use the files in logos/ unaltered. onLight on light backgrounds, onDark on deep or primary."
+  ]
+}

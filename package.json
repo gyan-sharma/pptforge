@@ -1,0 +1,118 @@
+{
+	"name": "pptforge",
+	"version": "1.3.0",
+	"description": "PowerPoint as code: create real, editable .pptx presentations with JavaScript. Native charts, tables and diagrams, for Node.js, browsers and AI agents",
+	"license": "MIT",
+	"author": "gyan-sharma (https://github.com/gyan-sharma)",
+	"homepage": "https://gyan-sharma.github.io/pptforge/",
+	"repository": {
+		"type": "git",
+		"url": "git+https://github.com/gyan-sharma/pptforge.git"
+	},
+	"bugs": "https://github.com/gyan-sharma/pptforge/issues",
+	"keywords": [
+		"powerpoint",
+		"pptx",
+		"presentation",
+		"slides",
+		"slide-deck",
+		"powerpoint-generator",
+		"pptx-generator",
+		"ooxml",
+		"office",
+		"charts",
+		"tables",
+		"typescript",
+		"browser",
+		"ai",
+		"ai-agents",
+		"llm",
+		"agent-skills",
+		"accessibility",
+		"ppt",
+		"ppt-as-code",
+		"presentation-as-code",
+		"slides-as-code",
+		"svg",
+		"pptxgenjs-alternative",
+		"presentation-generator",
+		"pptx-cli",
+		"brand",
+		"slide-generator"
+	],
+	"main": "./dist/pptforge.cjs",
+	"module": "./dist/pptforge.mjs",
+	"types": "./types/index.d.cts",
+	"exports": {
+		".": {
+			"import": {
+				"types": "./types/index.d.mts",
+				"default": "./dist/pptforge.mjs"
+			},
+			"require": {
+				"types": "./types/index.d.cts",
+				"default": "./dist/pptforge.cjs"
+			}
+		},
+		"./package.json": "./package.json"
+	},
+	"browser": {
+		"node:fs/promises": false
+	},
+	"jsdelivr": "./dist/pptforge.min.js",
+	"unpkg": "./dist/pptforge.min.js",
+	"bin": {
+		"pptforge": "./bin/pptforge.mjs"
+	},
+	"files": [
+		"bin",
+		"brand",
+		"dist",
+		"types",
+		"skills",
+		"llms.txt",
+		"CHANGELOG.md"
+	],
+	"sideEffects": false,
+	"engines": {
+		"node": ">=18"
+	},
+	"scripts": {
+		"build": "rollup -c",
+		"dev": "rollup -c --watch",
+		"lint": "eslint .",
+		"typecheck": "tsc --noEmit && tsc --noEmit -p test/types",
+		"test": "node --test test/*.test.mjs",
+		"names": "node tools/keys/create.mjs",
+		"check": "node tools/keys/create.mjs --check && npm run lint && npm run build && npm run typecheck && npm test",
+		"example": "node examples/showcase.mjs",
+		"decks": "node tools/decks/create.mjs",
+		"images": "node tools/images/examples.mjs && node tools/images/create.mjs",
+		"site": "node tools/site/build.mjs",
+		"prepublishOnly": "npm run check"
+	},
+	"dependencies": {
+		"jszip": "^3.10.1"
+	},
+	"devDependencies": {
+		"@eslint/js": "^9.39.5",
+		"@rollup/plugin-commonjs": "^29.1.2",
+		"@rollup/plugin-json": "^6.2.0",
+		"@rollup/plugin-node-resolve": "^16.1.0",
+		"@rollup/plugin-terser": "^1.1.0",
+		"@rollup/plugin-typescript": "^12.4.0",
+		"@stylistic/eslint-plugin": "^5.10.0",
+		"@types/node": "^22.20.8",
+		"eslint": "^9.39.5",
+		"fast-xml-parser": "^5.12.1",
+		"globals": "^17.15.0",
+		"rollup": "^4.71.0",
+		"tslib": "^2.9.1",
+		"typescript": "^5.9.3",
+		"typescript-eslint": "^8.76.0"
+	},
+	"publishConfig": {
+		"access": "public",
+		"registry": "https://registry.npmjs.org/"
+	}
+}

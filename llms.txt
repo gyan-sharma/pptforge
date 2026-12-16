@@ -1,0 +1,52 @@
+# PPTForge
+
+> PPTForge is PowerPoint as code (PPT as code): a free, open-source JavaScript library (MIT license) which turns a script into a PowerPoint presentation (.pptx), in Node.js and the browser. Charts, tables, shapes and connectors are native PowerPoint objects, so people can edit them afterwards. It does not open or edit existing files. It is the actively maintained successor to PptxGenJS (last release 4.0.1, June 2025), with the same main method names plus layout and accessibility checks, attached connectors, a brand folder, a command line and a skill for AI agents.
+
+- Install: `npm install pptforge`
+- Import: `import PPTForge from 'pptforge'`
+- Positions and sizes are in inches, font sizes in points, and colors are hex values such as `'C8683F'`
+- Slide sizes: `LAYOUT_16x9` (default, 10 x 5.625 inches), `LAYOUT_WIDE` (13.33 x 7.5), `LAYOUT_16x10`, `LAYOUT_4x3`, or your own
+- Check the result before saving: `pptx.checkLayout()` lists text which does not fit and objects which are off the slide, and `pptx.checkAccessibility()` lists what screen readers miss
+- Drawings and icons: `slide.addShape('custGeom', { svgPath: 'M12 2 L22 21 H2 Z', viewBox: [24, 24], x, y, w, h })` turns the path of an SVG image into a PowerPoint shape
+- Brand: if the project has a `brand/` folder, take every colour, font and logo from it with `loadBrand()` and `applyBrand()` from `./brand/brand.mjs` (the copy which `npx pptforge init` makes), never typed hex values. `npx pptforge init` creates it, `npx pptforge brand-check` checks it
+- Command line: `npx pptforge build deck.mjs` runs a deck script, also where pptforge is not installed; `npx pptforge preview deck.pptx` makes a PNG of each slide (LibreOffice and Poppler); `npx pptforge skill` copies the agent skill
+- Font weights: `fontFace: 'Figtree', fontWeight: 600` gives `Figtree SemiBold`
+- Diagrams: `pptx.decorativeShapes = true` marks shapes and connectors without text as decoration, so only pictures, charts and media need `altText`
+- Options which do not exist give a warning with the name which was probably meant. `PPTForge.onWarning = (message) => { throw new Error(message) }` turns warnings into errors, and `pptx.onWarning` receives the warnings of one presentation only (use that one on a server)
+
+## Create presentations
+
+- [Skill for AI agents](https://raw.githubusercontent.com/gyan-sharma/pptforge/main/skills/pptforge/SKILL.md): Start here. Workflow, complete template, units, design rules and common mistakes
+- [Guide with examples](https://raw.githubusercontent.com/gyan-sharma/pptforge/main/README.md): Text, tables, charts, shapes, connectors, images, media, slide masters, transitions and exporting
+- [Type definitions](https://raw.githubusercontent.com/gyan-sharma/pptforge/main/types/index.d.ts): Every option, with a description and its default
+- [Everything in one file](https://gyan-sharma.github.io/pptforge/llms-full.txt): The skill, the guide, every option and two complete examples, for a model which can read a long file
+
+## Examples
+
+- [Quarterly business review](https://raw.githubusercontent.com/gyan-sharma/pptforge/main/examples/business-review.mjs): Light theme. Cards with sparklines, a stacked chart, a table, a funnel and a timeline, computed from data
+- [Pitch deck](https://raw.githubusercontent.com/gyan-sharma/pptforge/main/examples/pitch-deck.mjs): Illustrated cover, steps joined by connectors, nested circles, a bar chart and a doughnut chart
+- [Architecture review](https://raw.githubusercontent.com/gyan-sharma/pptforge/main/examples/architecture.mjs): Diagrams with connectors which stay attached, a line chart and tables
+- [Impact report](https://raw.githubusercontent.com/gyan-sharma/pptforge/main/examples/impact-report.mjs): Progress rings, pictograms and stacked charts
+- [Icons](https://raw.githubusercontent.com/gyan-sharma/pptforge/main/examples/icons.mjs): 34 line icons as SVG paths, with `addIcon()` to place one
+- [Feature tour](https://raw.githubusercontent.com/gyan-sharma/pptforge/main/examples/showcase.mjs): Dark theme. Six designed slides about the planets
+- [Website with pictures of every slide](https://gyan-sharma.github.io/pptforge/): Each example can be downloaded as a .pptx file
+
+## Guides
+
+- [Brand presentations from code](https://gyan-sharma.github.io/pptforge/brand/): One brand folder for colours, fonts and logos, checked for contrast
+- [Command line](https://gyan-sharma.github.io/pptforge/command-line/): Build, preview, init, brand-check and skill
+- [Charts](https://gyan-sharma.github.io/pptforge/charts/): Native, editable PowerPoint charts from data
+- [Diagrams](https://gyan-sharma.github.io/pptforge/diagrams/): Shapes, SVG paths and connectors which stay attached
+- [Layout and accessibility checks](https://gyan-sharma.github.io/pptforge/checks/): What `checkLayout()` and `checkAccessibility()` find
+- [PPTForge compared](https://gyan-sharma.github.io/pptforge/compare/): With PptxGenJS, python-pptx, Marp and Slidev
+
+## Use PPTForge with a language model
+
+- [AI agents and LLMs](https://gyan-sharma.github.io/pptforge/ai-agents/): Coding agents, chat assistants, and creating slides from JSON in your own app
+- [Brand rules for agents](https://raw.githubusercontent.com/gyan-sharma/pptforge/main/brand/README.md): How an agent uses and updates the brand folder
+
+## Change PPTForge
+
+- [Instructions for agents](https://raw.githubusercontent.com/gyan-sharma/pptforge/main/AGENTS.md): Commands, structure and rules of the source code
+- [Contributing](https://raw.githubusercontent.com/gyan-sharma/pptforge/main/CONTRIBUTING.md): How changes are proposed and merged
+- [Notes on the PowerPoint format](https://raw.githubusercontent.com/gyan-sharma/pptforge/main/docs/pptx-format.md): What PowerPoint is strict about, with sources

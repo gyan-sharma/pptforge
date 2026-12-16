@@ -1,0 +1,52 @@
+# Sends a new version to npm when a release is published on GitHub.
+# It is only staged: nobody can install it until the maintainer approves it on npmjs.com. See docs/releasing.md
+name: Publish
+
+on:
+  release:
+    types: [published]
+
+permissions:
+  contents: read
+
+jobs:
+  # Runs the code of the project and of its development dependencies, so it gets no access to npm
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+          package-manager-cache: false
+      - name: Check that the tag matches the version in package.json
+        run: test "$TAG" = "v$(node -p 'require("./package.json").version')"
+        env:
+          TAG: ${{ github.event.release.tag_name }}
+      - name: Check that the changelog has this version
+        run: grep -q "^## $(node -p 'require("./package.json").version')$" CHANGELOG.md
+      - run: npm ci
+      - run: npm run check
+      - name: Check that dist and types are up to date
+        run: git diff --exit-code -- dist types
+
+  # Publishes the files as they are in the repository. Nothing is installed or built here, so no other code runs with access to npm
+  npm:
+    needs: check
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write # npm trusts this workflow, so there is no token to store
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+          registry-url: https://registry.npmjs.org
+          package-manager-cache: false
+      - run: npm install --global npm@^11.15.0
+      - run: npm stage publish --ignore-scripts

@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+	<meta charset="utf-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1">
+	<title>PPTForge in the browser</title>
+	<!-- In your own page: https://cdn.jsdelivr.net/npm/pptforge@1/dist/pptforge.min.js -->
+	<script src="../dist/pptforge.min.js"></script>
+	<style>
+		body { font: 16px/1.5 system-ui, sans-serif; color: #14213d; max-width: 44rem; margin: 3rem auto; padding: 0 1.25rem; }
+		h1 { font-size: 1.75rem; }
+		table { border-collapse: collapse; width: 100%; margin: 1.5rem 0; }
+		th, td { border: 1px solid #d5dae3; padding: 0.5rem 0.75rem; text-align: left; }
+		th { background-color: #14213d; color: #ffffff; }
+		td.num, th.num { text-align: right; }
+		button { font: inherit; color: #ffffff; background: #2f6fed; border: 0; border-radius: 0.375rem; padding: 0.6rem 1rem; margin: 0 0.5rem 0.5rem 0; cursor: pointer; }
+		button:focus-visible { outline: 3px solid #f5a524; outline-offset: 2px; }
+	</style>
+</head>
+<body>
+	<h1>PPTForge in the browser</h1>
+	<p>Presentations are generated on this page and nothing is uploaded.</p>
+
+	<table id="sales">
+		<thead>
+			<tr><th>Region</th><th class="num">Q1</th><th class="num">Q2</th></tr>
+		</thead>
+		<tbody>
+			<tr><td>Americas</td><td class="num">42</td><td class="num">55</td></tr>
+			<tr><td>Europe</td><td class="num">31</td><td class="num">38</td></tr>
+			<tr><td>Asia Pacific</td><td class="num">27</td><td class="num">45</td></tr>
+		</tbody>
+	</table>
+
+	<button type="button" id="btnChart">Download a chart</button>
+	<button type="button" id="btnTable">Download the table above</button>
+	<p id="status" role="status"></p>
+
+	<script>
+		const status = document.getElementById('status')
+
+		/** Chart data is read from the HTML table, so the slide always matches the page */
+		function createChartDeck () {
+			const rows = [...document.querySelectorAll('#sales tbody tr')].map(row => [...row.cells].map(cell => cell.textContent))
+			const labels = rows.map(row => row[0])
+
+			const pptx = new PPTForge()
+			pptx.layout = 'LAYOUT_WIDE'
+			const slide = pptx.addSlide()
+			slide.addText('Sales by region', { x: 0.6, y: 0.4, w: 12, h: 0.8, fontSize: 28, bold: true, color: '14213D' })
+			slide.addChart(
+				pptx.ChartType.bar,
+				[
+					{ name: 'Q1', labels, values: rows.map(row => Number(row[1])) },
+					{ name: 'Q2', labels, values: rows.map(row => Number(row[2])) },
+				],
+				{ x: 0.6, y: 1.4, w: 12, h: 5.5, showLegend: true, legendPos: 'b', chartColors: ['2F6FED', '12A594'] }
+			)
+			return pptx
+		}
+
+		/** Converts the HTML table, including its colors, to slides */
+		function createTableDeck () {
+			const pptx = new PPTForge()
+			pptx.layout = 'LAYOUT_WIDE'
+			pptx.tableToSlides('sales', { x: 0.6, y: 0.6, w: 12 })
+			return pptx
+		}
+
+		async function download (createDeck, fileName) {
+			status.textContent = 'Creating…'
+			try {
+				await createDeck().writeFile({ fileName })
+				status.textContent = `Created ${fileName}`
+			} catch (ex) {
+				status.textContent = `Failed: ${ex.message}`
+			}
+		}
+
+		document.getElementById('btnChart').addEventListener('click', () => download(createChartDeck, 'chart.pptx'))
+		document.getElementById('btnTable').addEventListener('click', () => download(createTableDeck, 'table.pptx'))
+	</script>
+</body>
+</html>

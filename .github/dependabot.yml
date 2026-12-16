@@ -1,0 +1,14 @@
+# npm packages are not included, because an update also needs a new build of dist/
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: monthly
+    groups:
+      actions:
+        patterns: ['*']
+  - package-ecosystem: nuget
+    directory: /tools/validate
+    schedule:
+      interval: monthly

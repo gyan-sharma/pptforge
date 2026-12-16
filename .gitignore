@@ -1,0 +1,10 @@
+node_modules/
+*.log
+.DS_Store
+/*.pptx
+/examples/*.pptx
+/coverage/
+/tools/validate/bin/
+/tools/validate/obj/
+/tools/decks/*.pptx
+/_site/

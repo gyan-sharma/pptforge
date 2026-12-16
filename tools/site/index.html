@@ -1,0 +1,493 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+	<meta charset="utf-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1">
+	<!-- The page loads nothing from elsewhere, and cannot send anything anywhere: what people paste stays with them -->
+	<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self' data:; connect-src 'none'; base-uri 'none'; form-action 'none'">
+	<title>PPTForge: PowerPoint as code. Create .pptx files with JavaScript and AI agents</title>
+	<meta name="description" content="PPT as code: a free, open-source JavaScript library which turns a script into a real, editable PowerPoint (.pptx) file. Native charts, tables and diagrams, for Node.js, the browser and AI agents.">
+	<meta name="keywords" content="PPT as code, PowerPoint as code, presentation as code, slides as code, create pptx with JavaScript, pptx generator, PowerPoint for AI agents, LLM PowerPoint, Node.js PowerPoint library">
+	<meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1">
+	<link rel="canonical" href="https://gyan-sharma.github.io/pptforge/">
+	<link rel="alternate" type="text/plain" href="llms.txt" title="Overview for language models (llms.txt)">
+	<link rel="alternate" type="text/plain" href="llms-full.txt" title="Complete documentation for language models (llms-full.txt)">
+	<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%231d4ed8'/%3E%3Cpath d='M9 22V10h6.5a4 4 0 0 1 0 8H9' fill='none' stroke='%23fff' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'/%3E%3Cpath d='M21 22h3' stroke='%235eead4' stroke-width='3' stroke-linecap='round'/%3E%3C/svg%3E">
+	<meta name="theme-color" content="#f8fafd">
+	<meta property="og:type" content="website">
+	<meta property="og:site_name" content="PPTForge">
+	<meta property="og:title" content="PPTForge: PowerPoint as code">
+	<meta property="og:description" content="Turn a script into a real, editable .pptx file. Keep decks in Git, build them from data, and let AI agents write them. Free and open source.">
+	<meta property="og:url" content="https://gyan-sharma.github.io/pptforge/">
+	<meta property="og:image" content="https://gyan-sharma.github.io/pptforge/images/social-preview.png">
+	<meta property="og:image:alt" content="Code next to the slides it creates">
+	<meta name="twitter:card" content="summary_large_image">
+	<meta name="twitter:title" content="PPTForge: PowerPoint as code">
+	<meta name="twitter:description" content="Turn a script into a real, editable .pptx file. For Node.js, the browser and AI agents.">
+	<meta name="twitter:image" content="https://gyan-sharma.github.io/pptforge/images/social-preview.png">
+	<script type="application/ld+json">{{jsonLd}}</script>
+	<style>
+		:root {
+			--paper: #f8fafd;
+			--surface: #ffffff;
+			--ink: #0b1220;
+			--ink-2: #334155;
+			--muted: #56637a;
+			--line: #e2e8f0;
+			--line-2: #cbd5e1;
+			--blue: #1d4ed8;
+			--blue-soft: #e8effe;
+			--teal: #0f766e;
+			--teal-soft: #dcf5ef;
+			--amber: #b45309;
+			--amber-soft: #fdf0d5;
+			--red-soft: #fdeaea;
+			--code: #f3f6fb;
+			--sans: system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+			--mono: ui-monospace, 'SF Mono', SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace;
+			--shadow: 0 1px 2px rgb(11 18 32 / 0.05), 0 12px 32px -12px rgb(11 18 32 / 0.18);
+			--radius: 14px;
+		}
+		* { box-sizing: border-box; }
+		html { scroll-behavior: smooth; scroll-padding-top: 5rem; }
+		body { margin: 0; background: var(--paper); color: var(--ink); font: 1.0625rem/1.6 var(--sans); -webkit-font-smoothing: antialiased; }
+		img { display: block; max-width: 100%; height: auto; }
+		a { color: var(--blue); text-underline-offset: 0.2em; }
+		a:hover { text-decoration-thickness: 2px; }
+		:focus-visible { outline: 3px solid var(--blue); outline-offset: 3px; border-radius: 6px; }
+		h1, h2, h3 { margin: 0; line-height: 1.12; letter-spacing: -0.022em; text-wrap: balance; }
+		h1 { font-size: clamp(2.7rem, 6.4vw, 4.6rem); font-weight: 800; letter-spacing: -0.04em; }
+		h2 { font-size: clamp(1.9rem, 3.6vw, 2.7rem); font-weight: 750; }
+		h3 { font-size: 1.15rem; font-weight: 700; letter-spacing: -0.01em; line-height: 1.3; }
+		p { margin: 0; text-wrap: pretty; }
+		code, pre, kbd { font-family: var(--mono); font-size: 0.9em; }
+		:not(pre) > code { background: var(--blue-soft); color: #1e3a8a; padding: 0.1em 0.35em; border-radius: 5px; }
+		.wrap { width: min(74rem, 100% - 2.5rem); margin-inline: auto; }
+		.label { font: 600 0.78rem/1 var(--mono); letter-spacing: 0.09em; text-transform: uppercase; color: var(--blue); }
+		.lead { font-size: 1.2rem; color: var(--ink-2); max-width: 40rem; }
+		section { padding-block: clamp(4rem, 9vw, 7rem); }
+		.head { display: grid; gap: 1rem; margin-bottom: clamp(2rem, 5vw, 3.5rem); max-width: 46rem; }
+
+		/* Navigation */
+		.nav { position: sticky; top: 0; z-index: 10; background: rgb(248 250 253 / 0.86); backdrop-filter: blur(12px); border-bottom: 1px solid var(--line); }
+		.nav .wrap { display: flex; align-items: center; gap: 1.75rem; height: 4rem; }
+		.brand { display: flex; align-items: center; gap: 0.6rem; font-weight: 800; font-size: 1.1rem; letter-spacing: -0.02em; color: var(--ink); text-decoration: none; margin-right: auto; }
+		.brand svg { width: 1.75rem; height: 1.75rem; }
+		.nav a.link { color: var(--ink-2); text-decoration: none; font-size: 0.95rem; font-weight: 500; }
+		.nav a.link:hover { color: var(--blue); }
+		.button { display: inline-flex; align-items: center; gap: 0.5rem; padding: 0.72rem 1.15rem; border-radius: 10px; border: 1px solid var(--ink); background: var(--ink); color: #fff; font: 600 0.98rem/1.2 var(--sans); text-decoration: none; cursor: pointer; transition: transform 0.15s, box-shadow 0.15s; }
+		.button:hover { transform: translateY(-1px); box-shadow: 0 8px 20px -8px rgb(11 18 32 / 0.5); }
+		.button.quiet { background: var(--surface); color: var(--ink); border-color: var(--line-2); }
+		.button.small { padding: 0.5rem 0.85rem; font-size: 0.9rem; }
+		.button svg, .icon { width: 1.15em; height: 1.15em; fill: none; stroke: currentColor; stroke-width: 1.75; stroke-linecap: round; stroke-linejoin: round; flex: none; }
+		.actions { display: flex; flex-wrap: wrap; gap: 0.75rem; }
+
+		/* Hero: a sheet of grid paper, as positions on a slide are plain numbers */
+		.hero { position: relative; padding-block: clamp(3rem, 7vw, 5.5rem) clamp(4rem, 9vw, 7rem); overflow: hidden; }
+		.hero::before { content: ''; position: absolute; inset: 0; background-image: linear-gradient(var(--line) 1px, transparent 1px), linear-gradient(90deg, var(--line) 1px, transparent 1px); background-size: 44px 44px; mask-image: radial-gradient(ellipse 75% 70% at 70% 30%, #000 20%, transparent 75%); -webkit-mask-image: radial-gradient(ellipse 75% 70% at 70% 30%, #000 20%, transparent 75%); opacity: 0.8; }
+		.hero .wrap { position: relative; display: grid; grid-template-columns: minmax(0, 0.95fr) minmax(0, 1.05fr); gap: clamp(2rem, 5vw, 4.5rem); align-items: center; }
+		.hero h1 span { color: var(--blue); }
+		.hero .lead { margin-block: 1.5rem 2rem; }
+		.install { display: inline-flex; align-items: center; gap: 0.75rem; margin-top: 1.5rem; padding: 0.55rem 0.6rem 0.55rem 1rem; background: var(--surface); border: 1px solid var(--line-2); border-radius: 10px; font: 500 0.95rem/1 var(--mono); color: var(--ink); }
+		.install span { color: var(--muted); user-select: none; }
+		.install button { border: 0; background: var(--blue-soft); color: var(--blue); font: 600 0.8rem/1 var(--sans); padding: 0.5rem 0.7rem; border-radius: 7px; cursor: pointer; }
+		.facts { display: flex; flex-wrap: wrap; gap: 0.5rem 1.5rem; margin: 2rem 0 0; padding: 0; list-style: none; font-size: 0.92rem; color: var(--muted); }
+		.facts li { display: flex; align-items: center; gap: 0.45rem; }
+		.facts .icon { color: var(--teal); }
+		.stage { position: relative; padding-bottom: 14%; }
+		.stage .slide { width: 92%; margin-left: auto; border-radius: 12px; border: 1px solid var(--line); box-shadow: var(--shadow); }
+		.window { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; box-shadow: var(--shadow); overflow: hidden; }
+		.window header { display: flex; align-items: center; gap: 0.4rem; padding: 0.6rem 0.85rem; border-bottom: 1px solid var(--line); font: 500 0.78rem/1 var(--mono); color: var(--muted); }
+		.window header i { width: 0.6rem; height: 0.6rem; border-radius: 50%; background: var(--line-2); }
+		.window header b { margin-left: 0.5rem; font-weight: 500; }
+		.window pre { margin: 0; padding: 1rem 1.1rem; overflow-x: auto; font-size: 0.8rem; line-height: 1.65; color: var(--ink); tab-size: 2; }
+		.stage .window { position: absolute; left: 0; bottom: 0; width: min(27rem, 78%); }
+		.k { color: #1d4ed8; } .s { color: #0f766e; } .c { color: #7a8699; font-style: italic; } .n { color: #b45309; }
+		.add { display: block; background: var(--teal-soft); margin-inline: -1.1rem; padding-inline: 1.1rem; }
+		.del { display: block; background: var(--red-soft); margin-inline: -1.1rem; padding-inline: 1.1rem; color: #7f1d1d; }
+
+		/* Why as code */
+		.why { background: var(--surface); border-block: 1px solid var(--line); }
+		.split { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); gap: clamp(2rem, 6vw, 5rem); align-items: start; }
+		.split > .sticky { position: sticky; top: 6rem; display: grid; gap: 1.25rem; }
+		.reasons { list-style: none; margin: 0; padding: 0; display: grid; }
+		.reasons li { display: grid; grid-template-columns: 2.75rem 1fr; gap: 0.25rem 1.1rem; padding-block: 1.5rem; border-top: 1px solid var(--line); }
+		.reasons li:first-child { border-top: 0; padding-top: 0; }
+		.reasons .tile { grid-row: span 2; width: 2.75rem; height: 2.75rem; display: grid; place-items: center; border-radius: 10px; background: var(--blue-soft); color: var(--blue); }
+		.reasons li:nth-child(3n + 2) .tile { background: var(--teal-soft); color: var(--teal); }
+		.reasons li:nth-child(3n) .tile { background: var(--amber-soft); color: var(--amber); }
+		.reasons .tile .icon { width: 1.35rem; height: 1.35rem; }
+		.reasons p { color: var(--ink-2); font-size: 1rem; }
+
+		/* Steps */
+		.steps { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1.5rem; counter-reset: step; }
+		.steps > div { counter-increment: step; display: grid; gap: 0.75rem; align-content: start; }
+		.steps h3::before { content: counter(step, decimal-leading-zero); display: block; font: 600 0.8rem/1 var(--mono); color: var(--blue); margin-bottom: 0.6rem; letter-spacing: 0.08em; }
+		.steps p { color: var(--ink-2); font-size: 1rem; }
+		.steps pre { margin: 0; background: var(--code); border: 1px solid var(--line); border-radius: 10px; padding: 0.9rem 1rem; overflow-x: auto; font-size: 0.82rem; line-height: 1.6; }
+
+		/* Examples */
+		.deck { display: grid; grid-template-columns: minmax(0, 0.62fr) minmax(0, 1fr); gap: clamp(1.5rem, 4vw, 3.5rem); align-items: center; padding-block: clamp(2rem, 5vw, 3.5rem); border-top: 1px solid var(--line); }
+		.deck:nth-of-type(even) .about { order: 2; }
+		.deck .about { display: grid; gap: 1rem; justify-items: start; }
+		.deck .about p { color: var(--ink-2); }
+		.tags { display: flex; flex-wrap: wrap; gap: 0.4rem; margin: 0; padding: 0; list-style: none; }
+		.tags li { font: 500 0.75rem/1 var(--mono); color: var(--ink-2); background: var(--surface); border: 1px solid var(--line-2); border-radius: 99px; padding: 0.4rem 0.65rem; }
+		.viewer .main { width: 100%; aspect-ratio: 16 / 9; border-radius: var(--radius); border: 1px solid var(--line); box-shadow: var(--shadow); background: var(--surface); }
+		.thumbs { display: grid; grid-template-columns: repeat(6, 1fr); gap: 0.6rem; margin-top: 0.75rem; }
+		.thumbs button { padding: 0; border: 1px solid var(--line); border-radius: 7px; overflow: hidden; background: var(--surface); cursor: pointer; opacity: 0.72; transition: opacity 0.15s, border-color 0.15s; }
+		.thumbs button:hover { opacity: 1; }
+		.thumbs button[aria-pressed="true"] { opacity: 1; border-color: var(--blue); box-shadow: 0 0 0 2px var(--blue-soft); }
+
+		/* Features */
+		.features { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0; border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface); overflow: hidden; }
+		.features > div { padding: 1.5rem; border-right: 1px solid var(--line); border-bottom: 1px solid var(--line); display: grid; gap: 0.5rem; align-content: start; }
+		.features h3 { display: flex; align-items: center; gap: 0.6rem; font-size: 1.02rem; }
+		.features h3 .icon { color: var(--blue); width: 1.2rem; height: 1.2rem; }
+		.features p { font-size: 0.95rem; color: var(--ink-2); }
+
+		/* AI agents */
+		.agents { background: linear-gradient(180deg, #eef4ff, var(--paper)); border-top: 1px solid var(--line); }
+		.files { list-style: none; margin: 1.5rem 0 0; padding: 0; display: grid; gap: 0.6rem; }
+		.files a { display: grid; grid-template-columns: auto 1fr auto; gap: 0.25rem 0.9rem; align-items: center; padding: 0.9rem 1rem; background: var(--surface); border: 1px solid var(--line); border-radius: 10px; color: var(--ink); text-decoration: none; }
+		.files a:hover { border-color: var(--blue); }
+		.files b { font: 600 0.9rem/1.3 var(--mono); }
+		.files span { grid-column: 2; font-size: 0.9rem; color: var(--muted); }
+		.files .icon { grid-row: span 2; color: var(--blue); width: 1.3rem; height: 1.3rem; }
+		.files .go { grid-row: span 2; grid-column: 3; color: var(--muted); }
+		.prompt { white-space: pre-wrap; }
+		.stack { display: grid; gap: 1.25rem; }
+		form label { display: block; font-weight: 600; margin-bottom: 0.5rem; }
+		textarea { width: 100%; min-height: 20rem; padding: 1rem; border: 1px solid var(--line-2); border-radius: 10px; background: var(--surface); color: var(--ink); font: 0.82rem/1.6 var(--mono); resize: vertical; }
+		#status { min-height: 1.6em; margin-top: 0.75rem; color: var(--ink-2); font-size: 0.95rem; }
+		ol.plain { margin: 0; padding-left: 1.25rem; color: var(--ink-2); display: grid; gap: 0.4rem; }
+
+		/* Questions */
+		.answers { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 clamp(2rem, 5vw, 4rem); }
+		.answers article { padding-block: 1.5rem; border-top: 1px solid var(--line); display: grid; gap: 0.6rem; align-content: start; }
+		.answers p { color: var(--ink-2); font-size: 1rem; }
+
+		.closing { background: var(--ink); color: #fff; border-radius: calc(var(--radius) + 6px); padding: clamp(2rem, 6vw, 4rem); display: grid; gap: 1.5rem; justify-items: start; }
+		.closing p { color: #c7d2e5; max-width: 38rem; }
+		.closing .button { background: #fff; color: var(--ink); border-color: #fff; }
+		.closing .button.quiet { background: transparent; color: #fff; border-color: #475569; }
+		footer { padding-block: 2.5rem; color: var(--muted); font-size: 0.92rem; }
+		footer .wrap { display: flex; flex-wrap: wrap; gap: 0.75rem 1.75rem; align-items: center; }
+		footer span { margin-right: auto; }
+		footer a { color: var(--ink-2); }
+
+		@media (max-width: 60rem) {
+			.hero .wrap, .split, .deck, .steps { grid-template-columns: minmax(0, 1fr); }
+			.split > .sticky { position: static; }
+			.deck:nth-of-type(even) .about { order: 0; }
+			.features { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+			.nav a.link { display: none; }
+		}
+		@media (max-width: 40rem) {
+			.features, .answers { grid-template-columns: minmax(0, 1fr); }
+			.stage { padding-bottom: 0; }
+			.stage .slide { width: 100%; }
+			.stage .window { position: static; width: 100%; margin-top: 1rem; }
+		}
+		@media (prefers-reduced-motion: reduce) {
+			html { scroll-behavior: auto; }
+			* { transition: none !important; }
+		}
+	</style>
+</head>
+<body>
+<nav class="nav" aria-label="Main">
+	<div class="wrap">
+		<a class="brand" href="#top">
+			<svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" fill="#1d4ed8"/><path d="M9 22V10h6.5a4 4 0 0 1 0 8H9" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><path d="M21 22h3" stroke="#5eead4" stroke-width="3" stroke-linecap="round"/></svg>
+			PPTForge
+		</a>
+		<a class="link" href="#why">Why as code</a>
+		<a class="link" href="#examples">Examples</a>
+		<a class="link" href="#features">Features</a>
+		<a class="link" href="#guides">Guides</a>
+		<a class="link" href="#agents">AI agents</a>
+		<a class="link" href="#questions">Questions</a>
+		<a class="button small quiet" href="https://github.com/gyan-sharma/pptforge">{{icon:code}} GitHub</a>
+	</div>
+</nav>
+
+<header class="hero" id="top">
+	<div class="wrap">
+		<div>
+			<p class="label">PPT as code · open source · v{{version}}</p>
+			<h1 style="margin-top: 1.1rem">PowerPoint <span>as code.</span></h1>
+			<p class="lead">PPTForge is a JavaScript library which turns a script into a real, editable <code>.pptx</code> file. Keep your decks in Git, build them from data, and let AI agents write them.</p>
+			<div class="actions">
+				<a class="button" href="#start">Get started {{icon:arrow}}</a>
+				<a class="button quiet" href="#examples">See example decks</a>
+			</div>
+			<div class="install"><span>$</span> npm install pptforge <button type="button" data-copy="npm install pptforge">Copy</button></div>
+			<ul class="facts">
+				<li>{{icon:check}} MIT license</li>
+				<li>{{icon:check}} Node.js and the browser</li>
+				<li>{{icon:check}} TypeScript types</li>
+				<li>{{icon:check}} One dependency</li>
+			</ul>
+		</div>
+		<div class="stage">
+			<img class="slide" src="images/examples/business-review-1.webp" width="1280" height="720" alt="Cover slide of a quarterly business review, with a drawing of rising bars and two cards with key numbers">
+			<div class="window" aria-label="The code which creates a slide">
+				<header><i></i><i></i><i></i><b>review.mjs</b></header>
+<pre><code><span class="k">import</span> PPTForge <span class="k">from</span> <span class="s">'pptforge'</span>
+
+<span class="k">const</span> pptx = <span class="k">new</span> PPTForge()
+<span class="k">const</span> slide = pptx.addSlide({ title: <span class="s">'Revenue'</span> })
+
+slide.addChart(<span class="s">'bar'</span>, [{
+  name: <span class="s">'Revenue'</span>, labels: quarters, values: revenue,
+}], { x: <span class="n">0.8</span>, y: <span class="n">1.6</span>, w: <span class="n">8</span>, h: <span class="n">4</span> })
+
+<span class="k">await</span> pptx.writeFile({ fileName: <span class="s">'review.pptx'</span> })</code></pre>
+			</div>
+		</div>
+	</div>
+</header>
+
+<main>
+<section class="why" id="why">
+	<div class="wrap split">
+		<div class="sticky">
+			<p class="label">Why PPT as code</p>
+			<h2>A deck is a build output, like everything else you ship</h2>
+			<p class="lead">Slides made by hand go stale the day the numbers change. A script does not: run it again, and every chart, table and total follows.</p>
+			<div class="window">
+				<header><i></i><i></i><i></i><b>git diff decks/review.mjs</b></header>
+<pre><code><span class="c">// Next quarter is a one-line change</span>
+<span class="del">- const revenue = [14.8, 16.0, 16.2, 17.4]</span><span class="add">+ const revenue = [14.8, 16.0, 16.2, 17.4, 18.4]</span>
+<span class="c">$ node decks/review.mjs</span>
+Created review.pptx</code></pre>
+			</div>
+		</div>
+		<ul class="reasons">
+			<li><span class="tile">{{icon:layers}}</span><h3>Versioned and reviewed</h3><p>A deck is a text file. See what changed in a diff, review it in a pull request, and go back to any version.</p></li>
+			<li><span class="tile">{{icon:database}}</span><h3>Built from data</h3><p>Read a database, an API or a spreadsheet, and compute the slides. Titles such as “Revenue grew 24%” are calculated, not typed.</p></li>
+			<li><span class="tile">{{icon:refresh}}</span><h3>Repeatable</h3><p>The weekly report, one deck per customer, the same deck in five languages: a loop, not an afternoon.</p></li>
+			<li><span class="tile">{{icon:sliders}}</span><h3>Consistent by design</h3><p>Colors, fonts and slide masters are constants. Every slide follows the brand, as there is no other way to make one.</p></li>
+			<li><span class="tile">{{icon:shield}}</span><h3>Checked before anyone sees it</h3><p><code>checkLayout()</code> lists text which does not fit, and <code>checkAccessibility()</code> what screen readers would miss. Run them in CI.</p></li>
+			<li><span class="tile">{{icon:people}}</span><h3>Still a normal PowerPoint file</h3><p>Charts are real charts with their numbers, tables are real tables, and drawings are shapes. Colleagues edit them in PowerPoint, Keynote or Google Slides.</p></li>
+		</ul>
+	</div>
+</section>
+
+<section id="start">
+	<div class="wrap">
+		<div class="head">
+			<p class="label">Get started</p>
+			<h2>From nothing to a file in a minute</h2>
+		</div>
+		<div class="steps">
+			<div>
+				<h3>Install</h3>
+				<p>One package, with one dependency. Works with Node.js 18 or later, bundlers, and a plain script tag.</p>
+				<pre><code>npm install pptforge</code></pre>
+			</div>
+			<div>
+				<h3>Describe the slides</h3>
+				<p>Positions are in inches, colors are hex values, and options are plain objects with types.</p>
+<pre><code><span class="k">const</span> pptx = <span class="k">new</span> PPTForge()
+<span class="k">const</span> slide = pptx.addSlide({ title: <span class="s">'Hello'</span> })
+slide.addText(<span class="s">'Hello, PowerPoint!'</span>, {
+  x: <span class="n">1</span>, y: <span class="n">1</span>, w: <span class="n">8</span>, h: <span class="n">1</span>, fontSize: <span class="n">32</span>,
+})</code></pre>
+			</div>
+			<div>
+				<h3>Check and save</h3>
+				<p>Nothing is uploaded: the file is created on your own computer, server or web page.</p>
+<pre><code>console.table(pptx.checkLayout())
+<span class="k">await</span> pptx.writeFile({ fileName: <span class="s">'hello.pptx'</span> })</code></pre>
+			</div>
+		</div>
+		<div class="actions" style="margin-top: 2rem">
+			<a class="button quiet" href="https://github.com/gyan-sharma/pptforge#guide">Read the guide {{icon:arrow}}</a>
+			<a class="button quiet" href="https://www.npmjs.com/package/pptforge">pptforge on npm</a>
+		</div>
+	</div>
+</section>
+
+<section id="examples" style="padding-top: 0">
+	<div class="wrap">
+		<div class="head">
+			<p class="label">Example decks</p>
+			<h2>Every slide here came out of a script</h2>
+			<p class="lead">No pictures and no templates: the illustrations are shapes and SVG paths, and the charts and tables are native. Download a deck and take it apart in PowerPoint, or read its source.</p>
+		</div>
+		{{gallery}}
+	</div>
+</section>
+
+<section id="features" style="padding-top: 0">
+	<div class="wrap">
+		<div class="head">
+			<p class="label">Features</p>
+			<h2>What you can put on a slide</h2>
+		</div>
+		<div class="features">
+			<div><h3>{{icon:chart}} Charts</h3><p>Bar, line, area, pie, doughnut, radar, scatter and bubble charts, combinations and trendlines. Each has a workbook, so the numbers can be changed in PowerPoint.</p></div>
+			<div><h3>{{icon:layers}} Tables</h3><p>Merged cells, borders and fills per cell, and tables which continue on the next slide with their header repeated.</p></div>
+			<div><h3>{{icon:star}} Shapes and SVG paths</h3><p>More than 180 PowerPoint shapes, gradients and shadows, and your own drawings from an SVG path: icons and illustrations stay vectors.</p></div>
+			<div><h3>{{icon:refresh}} Connectors</h3><p>Straight, elbow and curved lines which are attached to shapes. Move a box in PowerPoint, and its arrows follow.</p></div>
+			<div><h3>{{icon:message}} Text</h3><p>Runs with their own style, bullets and numbering, columns, links, tab stops, right-to-left text, and text which shrinks to fit.</p></div>
+			<div><h3>{{icon:sun}} Images and media</h3><p>PNG, JPEG, GIF, SVG and WebP, cropped or rounded, plus audio, video and links to online video.</p></div>
+			<div><h3>{{icon:sliders}} Masters and themes</h3><p>Slide masters with placeholders, theme fonts and colors, slide numbers, sections and speaker notes.</p></div>
+			<div><h3>{{icon:shield}} Checks and warnings</h3><p>A misspelled option gives a warning with the name which was probably meant. Layout and accessibility checks return a list you can test.</p></div>
+			<div><h3>{{icon:globe}} Runs where you are</h3><p>Node.js, serverless functions and the browser. Save to a file, a buffer, a Blob or base64.</p></div>
+		</div>
+	</div>
+</section>
+
+<section id="guides" style="padding-top: 0">
+	<div class="wrap">
+		<div class="head">
+			<p class="label">Guides</p>
+			<h2>One page for each thing you want to do</h2>
+		</div>
+		<div class="features">
+			{{guides}}
+		</div>
+	</div>
+</section>
+
+<section class="agents" id="agents">
+	<div class="wrap split">
+		<div class="stack">
+			<p class="label">For AI agents and LLMs</p>
+			<h2>The presentation format which models can write</h2>
+			<p class="lead">Models write code well, and guess at positions, options and what fits on a slide. PPTForge gives them what they need to get it right, and to correct their own work.</p>
+			<ol class="plain">
+				<li>A skill with the workflow, a complete template, units, design rules and common mistakes.</li>
+				<li>Warnings for options which do not exist, with the name which was probably meant.</li>
+				<li><code>checkLayout()</code> and <code>checkAccessibility()</code>, so an agent can find and fix overflowing text before a person sees it.</li>
+			</ol>
+			<p>It works with any agent which can run Node.js, such as Claude Code, Cursor, GitHub Copilot, Codex and Gemini CLI, and with chat assistants through the JSON format below.</p>
+			<ul class="files">
+				<li><a href="llms.txt">{{icon:message}}<b>llms.txt</b><span>Short overview with links, for language models</span><span class="go">{{icon:arrow}}</span></a></li>
+				<li><a href="llms-full.txt">{{icon:layers}}<b>llms-full.txt</b><span>Everything in one file: skill, guide, every option and example sources</span><span class="go">{{icon:arrow}}</span></a></li>
+				<li><a href="skill.md">{{icon:bolt}}<b>SKILL.md</b><span>The skill for coding agents. Also in the npm package</span><span class="go">{{icon:arrow}}</span></a></li>
+				<li><a href="https://github.com/gyan-sharma/pptforge/blob/main/docs/ai-agents.md">{{icon:code}}<b>docs/ai-agents.md</b><span>Set-up for each agent, and slides from JSON in your own app</span><span class="go">{{icon:arrow}}</span></a></li>
+			</ul>
+		</div>
+		<div class="stack">
+			<div class="window">
+				<header><i></i><i></i><i></i><b>Prompt for an agent which can run Node.js</b></header>
+<pre class="prompt" id="prompt">Create a PowerPoint presentation with the JavaScript library PPTForge (npm install pptforge).
+First read https://gyan-sharma.github.io/pptforge/skill.md and follow it.
+Run checkLayout() and checkAccessibility(), and fix what they report.
+
+Topic:
+Audience:
+Number of slides:
+Facts and numbers to use:</pre>
+			</div>
+			<div class="actions"><button class="button small quiet" type="button" data-copy-from="prompt">Copy the prompt</button></div>
+			<form id="form">
+				<h3 style="margin-bottom: 0.5rem">Or: from a chat to a file, without installing anything</h3>
+				<p style="color: var(--ink-2); font-size: 1rem; margin-bottom: 1rem">Ask any assistant to “write a presentation about … as JSON in exactly this format”, paste its answer here, and create the file. Your browser makes it: what you paste stays on your device.</p>
+				<label for="deck">Slides as JSON</label>
+				<textarea id="deck" spellcheck="false">{{json}}</textarea>
+				<div class="actions" style="margin-top: 0.75rem">
+					<button class="button" type="submit">Create PowerPoint file</button>
+					<button class="button quiet" type="button" data-copy-from="deck">Copy the example</button>
+				</div>
+				<p id="status" role="status"></p>
+			</form>
+		</div>
+	</div>
+</section>
+
+<section id="questions">
+	<div class="wrap">
+		<div class="head">
+			<p class="label">Questions and answers</p>
+			<h2>Good to know</h2>
+		</div>
+		<div class="answers">
+			{{answers}}
+		</div>
+	</div>
+</section>
+
+<section style="padding-top: 0">
+	<div class="wrap">
+		<div class="closing">
+			<h2>Write your next deck as code</h2>
+			<p>Free and open source under the MIT license. Problems and ideas are welcome on GitHub.</p>
+			<div class="actions">
+				<a class="button" href="https://github.com/gyan-sharma/pptforge#quick-start">Quick start {{icon:arrow}}</a>
+				<a class="button quiet" href="https://github.com/gyan-sharma/pptforge">Source code on GitHub</a>
+			</div>
+		</div>
+	</div>
+</section>
+</main>
+
+<footer>
+	<div class="wrap">
+		<span>PPTForge {{version}} · MIT license</span>
+		<a href="https://github.com/gyan-sharma/pptforge">GitHub</a>
+		<a href="https://www.npmjs.com/package/pptforge">npm</a>
+		<a href="https://github.com/gyan-sharma/pptforge/blob/main/CHANGELOG.md">Changes</a>
+		<a href="https://github.com/gyan-sharma/pptforge/issues">Report a problem</a>
+		<a href="compare/">Compare</a>
+		<a href="llms.txt">llms.txt</a>
+		<a href="llms-full.txt">llms-full.txt</a>
+	</div>
+</footer>
+
+<script src="pptforge.min.js" defer></script>
+<script type="module">
+{{createDeck}}
+
+const input = document.getElementById('deck')
+const status = document.getElementById('status')
+
+document.getElementById('form').addEventListener('submit', async (event) => {
+	event.preventDefault()
+	status.textContent = 'Creating…'
+	try {
+		// Assistants often put JSON in a code block, with text around it
+		const text = input.value
+		const json = text.slice(text.indexOf('{'), text.lastIndexOf('}') + 1)
+		if (!json) throw new Error('paste JSON which looks like the example.')
+		const deck = JSON.parse(json)
+		if (!Array.isArray(deck.slides) || deck.slides.length === 0) throw new Error('"slides" has to be a list with at least one slide.')
+		const pptx = createDeck(deck)
+		// Text which is too long for its slide is the most common problem of slides which a model wrote
+		const tooLong = [...new Set(pptx.checkLayout().filter(({ rule }) => rule === 'text-overflow').map(({ slide }) => slide))]
+		await pptx.writeFile({ fileName: 'presentation.pptx' })
+		const advice = tooLong.length > 0 ? ` The text of slide ${tooLong.join(', ')} is probably too long to fit: ask for fewer or shorter bullets.` : ''
+		status.textContent = `Created presentation.pptx with ${deck.slides.length} slide${deck.slides.length === 1 ? '' : 's'}. Look in your downloads.${advice}`
+	} catch (error) {
+		status.textContent = `That did not work: ${error.message}`
+	}
+})
+
+// Buttons which copy a fixed text, or the text of another element
+for (const button of document.querySelectorAll('[data-copy], [data-copy-from]')) {
+	button.addEventListener('click', async () => {
+		const source = document.getElementById(button.dataset.copyFrom)
+		await navigator.clipboard.writeText(button.dataset.copy ?? source.value ?? source.textContent)
+		const label = button.textContent
+		button.textContent = 'Copied'
+		setTimeout(() => { button.textContent = label }, 1500)
+	})
+}
+
+// A small picture shows its slide in the large one
+for (const button of document.querySelectorAll('.thumbs button')) {
+	button.addEventListener('click', () => {
+		const main = button.closest('.viewer').querySelector('.main')
+		const picture = button.querySelector('img')
+		main.src = picture.src
+		main.alt = picture.alt
+		for (const other of button.parentElement.children) other.setAttribute('aria-pressed', String(other === button))
+	})
+}
+</script>
+</body>
+</html>

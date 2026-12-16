@@ -1,0 +1,8 @@
+blank_issues_enabled: true
+contact_links:
+  - name: Report a security problem
+    url: https://github.com/gyan-sharma/pptforge/security/advisories/new
+    about: Please report these in private, not as an issue
+  - name: Guide and examples
+    url: https://github.com/gyan-sharma/pptforge#guide
+    about: How to use PPTForge, with an example for every feature
