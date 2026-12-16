@@ -164,6 +164,8 @@ npx pptforge brand-check           # checks brand.json: colors, logos and the co
 npx pptforge skill                 # copies the skill for AI agents to .claude/skills/pptforge
 ```
 
+On macOS and Linux, [Homebrew](https://brew.sh) installs the command by itself, with Node.js: `brew install gyan-sharma/tap/pptforge`. After that it is `pptforge build deck.mjs`, without `npx`.
+
 `preview` says what to install when LibreOffice or Poppler is missing, and `--fonts <folder>` shows your own fonts, which LibreOffice does not always find. It shows how LibreOffice draws the file, not PowerPoint.
 
 ## Quick start
