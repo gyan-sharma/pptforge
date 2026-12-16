@@ -274,6 +274,8 @@ const files = {
 	// Without this file, GitHub Pages leaves out what starts with an underscore
 	// GitHub Pages shows this for an address which does not exist. It can be at any depth, so its links are complete addresses
 	'404.html': `<!DOCTYPE html>\n<html lang="en">\n<head>\n\t<meta charset="utf-8">\n\t<meta name="viewport" content="width=device-width, initial-scale=1">\n\t<meta name="robots" content="noindex">\n\t<title>Page not found | PPTForge</title>\n\t<style>body { margin: 0; min-height: 100vh; display: grid; place-content: center; gap: 1rem; padding: 2rem; background: #f8fafd; color: #0b1220; font: 1.0625rem/1.6 system-ui, sans-serif; } h1 { margin: 0; font-size: 2.2rem; } p { margin: 0; } ul { margin: 0; padding-left: 1.2rem; } a { color: #1d4ed8; }</style>\n</head>\n<body>\n\t<h1>This page does not exist</h1>\n\t<p>It may have moved. These do exist:</p>\n\t<ul>\n\t\t<li><a href="${URL_SITE}">PPTForge: PowerPoint as code</a></li>\n${PAGES.map(({ slug, title }) => `\t\t<li><a href="${URL_SITE}${slug}/">${escape(title)}</a></li>`).join('\n')}\n\t</ul>\n</body>\n</html>\n`,
+	// Shows Google Search Console who owns the website. It has to stay, or the website is no longer verified
+	'google13043c0c946fb89a.html': 'google-site-verification: google13043c0c946fb89a.html',
 	'.nojekyll': '',
 }
 for (const [name, text] of Object.entries(files)) await writeFile(new URL(name, output), text)
