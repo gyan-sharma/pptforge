@@ -16,7 +16,7 @@ brand/
 2. Put your logos in `logos/` and point `logos` in `brand.json` at them. Set `logos.aspect` to the width divided by the height of the horizontal logo, or the logo is squashed.
 3. Replace the values in `colors` and `fonts`.
 4. Run `npx pptforge brand-check`. It fails when a colour is not a 6-digit hex value, a logo file is missing or does not have the `logos.aspect` which brand.json says (decks would squash it), a text pair in `textPairs` is below its contrast, or a chart series is below 3:1 on the background.
-5. Build a deck: `node examples/brand-deck.mjs` shows every role in use. Open it and look.
+5. Build a deck: [`examples/brand-deck.mjs`](https://github.com/gyan-sharma/pptforge/blob/main/examples/brand-deck.mjs) shows every role in use. Copy it, run it with `npx pptforge build brand-deck.mjs`, open the file and look.
 
 ## Define and update your brand here, and nowhere else
 

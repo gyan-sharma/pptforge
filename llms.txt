@@ -33,16 +33,24 @@
 
 ## Guides
 
-- [Brand presentations from code](https://gyan-sharma.github.io/pptforge/brand/): One brand folder for colours, fonts and logos, checked for contrast
-- [Command line](https://gyan-sharma.github.io/pptforge/command-line/): Build, preview, init, brand-check and skill
-- [Charts](https://gyan-sharma.github.io/pptforge/charts/): Native, editable PowerPoint charts from data
-- [Diagrams](https://gyan-sharma.github.io/pptforge/diagrams/): Shapes, SVG paths and connectors which stay attached
-- [Layout and accessibility checks](https://gyan-sharma.github.io/pptforge/checks/): What `checkLayout()` and `checkAccessibility()` find
-- [PPTForge compared](https://gyan-sharma.github.io/pptforge/compare/): With PptxGenJS, python-pptx, Marp and Slidev
+Each guide is one Markdown file about one subject. The same pages for people are at the address without `.md`, with a `/` at the end.
+
+- [Quick start](https://gyan-sharma.github.io/pptforge/quick-start.md): Install, the first script, and how positions, sizes and colors are written
+- [Text](https://gyan-sharma.github.io/pptforge/text.md): Text boxes, bullets, links and mixed formatting
+- [Tables](https://gyan-sharma.github.io/pptforge/tables.md): Native tables from arrays or HTML, which continue on the next slide
+- [Charts](https://gyan-sharma.github.io/pptforge/charts.md): Native, editable PowerPoint charts from data
+- [Diagrams](https://gyan-sharma.github.io/pptforge/diagrams.md): Shapes, SVG paths and connectors which stay attached
+- [Images, video and audio](https://gyan-sharma.github.io/pptforge/images-and-media.md): From files, web addresses or data, and how files are loaded safely
+- [Slide masters, sections and notes](https://gyan-sharma.github.io/pptforge/slide-masters.md): What every slide shares, and the settings of a presentation
+- [Brand presentations from code](https://gyan-sharma.github.io/pptforge/brand.md): One brand folder for colours, fonts and logos, checked for contrast
+- [Layout and accessibility checks](https://gyan-sharma.github.io/pptforge/checks.md): What `checkLayout()` and `checkAccessibility()` find
+- [Saving and sending the file](https://gyan-sharma.github.io/pptforge/export.md): To disk, as a download, or from a server, and what PPTForge does not do
+- [Command line](https://gyan-sharma.github.io/pptforge/command-line.md): Build, preview, init, brand-check and skill
+- [PPTForge compared](https://gyan-sharma.github.io/pptforge/compare.md): With PptxGenJS, python-pptx, Marp and Slidev
 
 ## Use PPTForge with a language model
 
-- [AI agents and LLMs](https://gyan-sharma.github.io/pptforge/ai-agents/): Coding agents, chat assistants, and creating slides from JSON in your own app
+- [AI agents and LLMs](https://gyan-sharma.github.io/pptforge/ai-agents.md): Coding agents, chat assistants, and creating slides from JSON in your own app
 - [Brand rules for agents](https://raw.githubusercontent.com/gyan-sharma/pptforge/main/brand/README.md): How an agent uses and updates the brand folder
 
 ## Change PPTForge

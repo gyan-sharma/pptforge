@@ -133,14 +133,18 @@ export function toTextRuns (text: unknown, options: TextPropsOptions | TableCell
 		const endsWithBreak = lines.length > 1 && lines[lines.length - 1] === ''
 		if (endsWithBreak) lines.pop()
 
-		return lines.map((line, idx) => ({
-			text: line,
-			options: {
-				...itemOptions,
-				breakLine: idx < lines.length - 1 || endsWithBreak || itemOptions.breakLine,
-				softBreakBefore: idx === 0 && itemOptions.softBreakBefore,
-			},
-		}))
+		return lines.flatMap((line, idx) => {
+			// A vertical tab is the line break within a paragraph of Word and PowerPoint, which text copied from them has
+			const parts = line.split('\u000B')
+			return parts.map((part, partIdx) => ({
+				text: part,
+				options: {
+					...itemOptions,
+					breakLine: partIdx === parts.length - 1 && (idx < lines.length - 1 || endsWithBreak || itemOptions.breakLine),
+					softBreakBefore: partIdx > 0 || (idx === 0 && itemOptions.softBreakBefore),
+				},
+			}))
+		})
 	})
 }
 
@@ -313,7 +317,12 @@ export function toTableRows (rows: TableRow[], where = 'addTable()'): CellData[]
 
 	const reported = new Set<string>()
 	return rows.map(row => row.map(cell => {
-		const { text, options: cellOptions }: TableCell = isPlainObject(cell) ? cell : { text: cell ?? '' }
+		// A number which is not one (the result of 0 / 0, or of a missing value) would be the text "NaN" on the slide
+		if (typeof cell === 'number' && !Number.isFinite(cell) && !reported.has('not a number')) {
+			reported.add('not a number')
+			warn(`${where}: a cell is ${cell}, which is not a number. Such cells are left empty`)
+		}
+		const { text, options: cellOptions }: TableCell = isPlainObject(cell) ? cell : { text: typeof cell === 'number' && !Number.isFinite(cell) ? '' : cell ?? '' }
 		if (isPlainObject(cell)) checkTextItem(cell, 'TableCell', `${where} cell`, reported)
 		const opts = prepare<TableCellProps>(cellOptions, 'TableCellProps', `${where} cell \`options\``, reported)
 		return { runs: toTextRuns(text, opts, `${where} cell`, reported), options: opts }

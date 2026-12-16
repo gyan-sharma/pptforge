@@ -152,7 +152,7 @@ Or load it in a web page, which defines a global `PPTForge` (JSZip is included):
 <script src="https://cdn.jsdelivr.net/npm/pptforge@1/dist/pptforge.min.js"></script>
 ```
 
-For a website in production, use an exact version such as `pptforge@1.3.0`, with the `integrity` value which [jsDelivr](https://www.jsdelivr.com/package/npm/pptforge) shows for that file.
+For a website in production, use an exact version such as `pptforge@1.3.1`, with the `integrity` value which [jsDelivr](https://www.jsdelivr.com/package/npm/pptforge) shows for that file.
 
 ### Command line
 

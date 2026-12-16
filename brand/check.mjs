@@ -9,8 +9,15 @@ import { dirname, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
 const dir = resolve(process.argv[2] ?? dirname(fileURLToPath(import.meta.url)))
-const brand = JSON.parse(await readFile(resolve(dir, 'brand.json'), 'utf8'))
+const stop = (message) => { console.error(message); process.exit(1) }
+const isObject = (value) => typeof value === 'object' && value !== null && !Array.isArray(value)
+const source = await readFile(resolve(dir, 'brand.json'), 'utf8').catch(() => stop(`${resolve(dir, 'brand.json')} does not exist. Create a brand folder with: npx pptforge init`))
+let brand
+try { brand = JSON.parse(source) } catch (error) { stop(`${resolve(dir, 'brand.json')} is not valid JSON: ${error.message}`) }
+if (!isObject(brand)) stop(`${resolve(dir, 'brand.json')} has to be an object with colors, fonts and logos`)
+for (const key of ['colors', 'logos']) if (!isObject(brand[key])) stop(`${resolve(dir, 'brand.json')} has no "${key}". Compare it with the brand.json which npx pptforge init creates`)
 const problems = []
+const isHex = (value) => typeof value === 'string' && /^[0-9A-Fa-f]{6}$/.test(value)
 
 const channel = (hex, at) => {
 	const value = parseInt(hex.slice(at, at + 2), 16) / 255
@@ -23,7 +30,7 @@ const contrast = (a, b) => {
 }
 
 for (const [name, value] of Object.entries(brand.colors)) {
-	if (!/^[0-9A-Fa-f]{6}$/.test(value)) problems.push(`colors.${name} is ${JSON.stringify(value)}, use 6 hex digits like '0F766E' (no #)`)
+	if (!isHex(value)) problems.push(`colors.${name} is ${JSON.stringify(value)}, use 6 hex digits like '0F766E' (no #)`)
 }
 for (const name of brand.chartSeries ?? []) if (!(name in brand.colors)) problems.push(`chartSeries names '${name}', which is not in colors`)
 
@@ -31,6 +38,8 @@ console.log(`Brand: ${brand.name}\n`)
 console.log('Text pairs (foreground on background):')
 for (const [fg, bg, min = 4.5] of brand.textPairs ?? []) {
 	if (!brand.colors[fg] || !brand.colors[bg]) { problems.push(`textPairs uses '${fg}' on '${bg}', and one is not in colors`); continue }
+	// A colour which is not a hex value is a problem already, and has no contrast to measure
+	if (!isHex(brand.colors[fg]) || !isHex(brand.colors[bg])) continue
 	const ratio = contrast(brand.colors[fg], brand.colors[bg])
 	const ok = ratio >= min
 	console.log(`  ${ok ? 'ok  ' : 'FAIL'} ${fg} on ${bg}: ${ratio.toFixed(2)}:1 (needs ${min}:1)`)
@@ -40,7 +49,7 @@ if (!(brand.textPairs ?? []).length) problems.push('textPairs is empty: list eve
 
 console.log('\nChart series (against the background):')
 for (const name of brand.chartSeries ?? []) {
-	if (!brand.colors[name] || !brand.colors.background) continue
+	if (!isHex(brand.colors[name]) || !isHex(brand.colors.background)) continue
 	const ratio = contrast(brand.colors[name], brand.colors.background)
 	console.log(`  ${ratio >= 3 ? 'ok  ' : 'FAIL'} ${name}: ${ratio.toFixed(2)}:1 (needs 3:1)`)
 	if (ratio < 3) problems.push(`chartSeries '${name}' is ${ratio.toFixed(2)}:1 on the background, needs 3:1. Take a darker color for a chart series, and keep this one for fills`)
@@ -69,7 +78,7 @@ for (const [key, file] of Object.entries(brand.logos)) {
 	} else console.log(`  ok   ${key}: ${file}${found === undefined ? ' (aspect not found in the file)' : ''}`)
 }
 if (!(brand.logos.aspect > 0)) problems.push('logos.aspect must be the width divided by the height of the horizontal logo')
-if (/YOUR LOGO/.test(await readFile(resolve(dir, brand.logos.onLight), 'utf8').catch(() => ''))) console.log('\nNote: the logos are still the dummy ones. Replace the files in logos/ with your own.')
+if (typeof brand.logos.onLight === 'string' && /YOUR LOGO/.test(await readFile(resolve(dir, brand.logos.onLight), 'utf8').catch(() => ''))) console.log('\nNote: the logos are still the dummy ones. Replace the files in logos/ with your own.')
 if (brand.name === 'Your Company') console.log('Note: brand.json is still the dummy brand. Put your own colours, fonts and logos there.')
 
 if (problems.length > 0) {

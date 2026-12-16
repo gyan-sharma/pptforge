@@ -225,6 +225,8 @@ export default class PPTForge {
 		// PowerPoint does not open presentations outside of this range
 		if (![width, height].every(size => Number(size) >= 1 && Number(size) <= 56)) throw new Error(`defineLayout() \`width\` and \`height\` should be 1 to 56 inches. ${example}`)
 		this._layouts.set(String(name), { name: String(name), width: Number(width), height: Number(height) })
+		// The layout in use follows its new size
+		if (this._presLayout.name === String(name)) this.layout = String(name)
 	}
 
 	defineSlideMaster (props: SlideMasterProps): void {

@@ -272,7 +272,7 @@ describe('text', () => {
 	})
 
 	it('removes characters that XML does not allow', async () => {
-		assert.match(await slideXml('a\u0000\u000Bb\uFFFF😀'), /<a:t>ab😀</)
+		assert.match(await slideXml('a\u0000\u0001b\uFFFF😀'), /<a:t>ab😀</)
 	})
 
 	it('supports gradients', async () => {

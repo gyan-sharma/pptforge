@@ -1,6 +1,6 @@
 {
 	"name": "pptforge",
-	"version": "1.3.0",
+	"version": "1.3.1",
 	"description": "PowerPoint as code: create real, editable .pptx presentations with JavaScript. Native charts, tables and diagrams, for Node.js, browsers and AI agents",
 	"license": "MIT",
 	"author": "gyan-sharma (https://github.com/gyan-sharma)",

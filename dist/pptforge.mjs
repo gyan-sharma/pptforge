@@ -1,7 +1,7 @@
-/*! PPTForge 1.3.0 | MIT License | https://github.com/gyan-sharma/pptforge */
+/*! PPTForge 1.3.1 | MIT License | https://github.com/gyan-sharma/pptforge */
 import JSZip from 'jszip';
 
-var version = "1.3.0";
+var version = "1.3.1";
 
 /** Every preset shape of PowerPoint, plus `custGeom` for custom ones (named as in OOXML, see ST_ShapeType) */
 const SHAPE_NAMES = [
@@ -717,12 +717,19 @@ function normalizeChart(type, data, options, layout) {
     }
     if (chartType === 'pie' && parts[0].series.length > 1)
         warn(`A pie chart shows one series, so only "${parts[0].series[0].name}" is used. A \`doughnut\` chart has a ring for each of them`);
+    const xValues = normalizeValues(xSeries?.values, 'values');
+    if (xSeries) {
+        // A point needs an X value, so what comes after the last one cannot be drawn
+        const longer = parts.flatMap(part => part.series).find(series => series.values.length > xValues.length);
+        if (longer)
+            warn(`Series "${longer.name}" has ${longer.values.length} values, but the first series, which has the X values, has ${xValues.length}. Only the first ${xValues.length} are shown`);
+    }
     return {
         type: chartType,
         parts,
         categories,
         isDateAxis,
-        xValues: normalizeValues(xSeries?.values, 'values'),
+        xValues,
         xName: String(xSeries?.name || 'X-Values'),
         options: normalizedOptions,
         width: Math.abs(coordToEmu(options?.w ?? '50%', 'X', layout)) / EMU,
@@ -2764,14 +2771,18 @@ function toTextRuns(text, options = {}, where, reported) {
         const endsWithBreak = lines.length > 1 && lines[lines.length - 1] === '';
         if (endsWithBreak)
             lines.pop();
-        return lines.map((line, idx) => ({
-            text: line,
-            options: {
-                ...itemOptions,
-                breakLine: idx < lines.length - 1 || endsWithBreak || itemOptions.breakLine,
-                softBreakBefore: idx === 0 && itemOptions.softBreakBefore,
-            },
-        }));
+        return lines.flatMap((line, idx) => {
+            // A vertical tab is the line break within a paragraph of Word and PowerPoint, which text copied from them has
+            const parts = line.split('\u000B');
+            return parts.map((part, partIdx) => ({
+                text: part,
+                options: {
+                    ...itemOptions,
+                    breakLine: partIdx === parts.length - 1 && (idx < lines.length - 1 || endsWithBreak || itemOptions.breakLine),
+                    softBreakBefore: partIdx > 0 || (idx === 0 && itemOptions.softBreakBefore),
+                },
+            }));
+        });
     });
 }
 function addText(slide, text, options, where = 'addText()', type = 'TextPropsOptions') {
@@ -2944,7 +2955,12 @@ function toTableRows(rows, where = 'addTable()') {
         throw new Error(`${where}: a table cannot have more than ${MAX_CELLS$1} cells`);
     const reported = new Set();
     return rows.map(row => row.map(cell => {
-        const { text, options: cellOptions } = isPlainObject(cell) ? cell : { text: cell ?? '' };
+        // A number which is not one (the result of 0 / 0, or of a missing value) would be the text "NaN" on the slide
+        if (typeof cell === 'number' && !Number.isFinite(cell) && !reported.has('not a number')) {
+            reported.add('not a number');
+            warn(`${where}: a cell is ${cell}, which is not a number. Such cells are left empty`);
+        }
+        const { text, options: cellOptions } = isPlainObject(cell) ? cell : { text: typeof cell === 'number' && !Number.isFinite(cell) ? '' : cell ?? '' };
         if (isPlainObject(cell))
             checkTextItem(cell, 'TableCell', `${where} cell`, reported);
         const opts = prepare(cellOptions, 'TableCellProps', `${where} cell \`options\``, reported);
@@ -6007,6 +6023,9 @@ class PPTForge {
         if (![width, height].every(size => Number(size) >= 1 && Number(size) <= 56))
             throw new Error(`defineLayout() \`width\` and \`height\` should be 1 to 56 inches. ${example}`);
         this._layouts.set(String(name), { name: String(name), width: Number(width), height: Number(height) });
+        // The layout in use follows its new size
+        if (this._presLayout.name === String(name))
+            this.layout = String(name);
     }
     defineSlideMaster(props) {
         const { title, background, margin, objects, slideNumber } = toOptions(props, 'defineSlideMaster()');

@@ -1056,7 +1056,7 @@ declare namespace PPTForge {
 		 * @default 12
 		 */
 		catAxisLabelFontSize?: number
-		/** Show one label per this number of categories */
+		/** Show one label per this number of categories. For text categories: a date axis and the X axis of scatter and bubble charts use `catAxisMajorUnit` */
 		catAxisLabelFrequency?: number
 		/**
 		 * Where the labels of the category axis are: next to the axis (`nextTo`), at the lowest (`low`) or highest (`high`) value of the value axis, or hidden (`none`)

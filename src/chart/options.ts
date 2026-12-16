@@ -156,12 +156,19 @@ export function normalizeChart (type: ChartName | ComboChart[], data: ChartSerie
 	}
 	if (chartType === 'pie' && parts[0].series.length > 1) warn(`A pie chart shows one series, so only "${parts[0].series[0].name}" is used. A \`doughnut\` chart has a ring for each of them`)
 
+	const xValues = normalizeValues(xSeries?.values, 'values')
+	if (xSeries) {
+		// A point needs an X value, so what comes after the last one cannot be drawn
+		const longer = parts.flatMap(part => part.series).find(series => series.values.length > xValues.length)
+		if (longer) warn(`Series "${longer.name}" has ${longer.values.length} values, but the first series, which has the X values, has ${xValues.length}. Only the first ${xValues.length} are shown`)
+	}
+
 	return {
 		type: chartType,
 		parts,
 		categories,
 		isDateAxis,
-		xValues: normalizeValues(xSeries?.values, 'values'),
+		xValues,
 		xName: String(xSeries?.name || 'X-Values'),
 		options: normalizedOptions,
 		width: Math.abs(coordToEmu(options?.w ?? '50%', 'X', layout)) / EMU,
