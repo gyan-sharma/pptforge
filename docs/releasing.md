@@ -24,4 +24,6 @@
 3. [`publish.yml`](../.github/workflows/publish.yml) runs all checks and sends the package to npm. Nobody can install it yet.
 4. Look at it under **Staged Packages** on npmjs.com, and approve it with your second factor.
 
+5. Update the Homebrew formula in [gyan-sharma/homebrew-tap](https://github.com/gyan-sharma/homebrew-tap): in `Formula/pptforge.rb`, set the version in `url`, and `sha256` to the output of `curl -sL https://registry.npmjs.org/pptforge/-/pptforge-<version>.tgz | shasum -a 256`. Check it with `brew reinstall gyan-sharma/tap/pptforge && brew test gyan-sharma/tap/pptforge`.
+
 More about this: [trusted publishing](https://docs.npmjs.com/trusted-publishers) and [staged publishing](https://docs.npmjs.com/staged-publishing).
