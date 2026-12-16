@@ -4,6 +4,48 @@
  */
 export const PAGES = [
 	{
+		slug: 'quick-start',
+		title: 'Create a PowerPoint file with JavaScript in Node.js',
+		description: 'Install PPTForge with npm, write a short script, and get a real, editable .pptx file. Works with ES modules, CommonJS, TypeScript and the browser.',
+		intro: 'One package, one script, one file. Nothing else has to be installed: no PowerPoint, no server and no template.',
+		sources: [['README.md', 'Install'], ['README.md', 'Quick start'], ['README.md', 'Positions, sizes and colors']],
+	},
+	{
+		slug: 'text',
+		title: 'Text in PowerPoint slides from code: fonts, bullets and links',
+		description: 'Add text boxes, bullets, numbered lists, links and mixed formatting to PowerPoint slides with JavaScript, with text which shrinks to fit its box.',
+		intro: 'Text made with PPTForge is real PowerPoint text: people can select it, change it and search it.',
+		sources: [['README.md', 'Text']],
+	},
+	{
+		slug: 'tables',
+		title: 'Create PowerPoint tables with JavaScript',
+		description: 'Build native, editable PowerPoint tables from arrays or HTML tables, with merged cells, styles, and long tables which continue on the next slide.',
+		intro: 'Tables made with PPTForge are native PowerPoint tables. A table which is too long for one slide continues on the next one, with its header repeated.',
+		sources: [['README.md', 'Tables'], ['README.md', 'HTML tables']],
+	},
+	{
+		slug: 'images-and-media',
+		title: 'Images, video and audio in PowerPoint from code',
+		description: 'Place pictures, SVG images, video and audio on PowerPoint slides with JavaScript, from files, web addresses or data, with cropping and safe loading.',
+		intro: 'Pictures and media are put into the file itself, so the presentation works without a connection.',
+		sources: [['README.md', 'Images'], ['README.md', 'Audio and video'], ['README.md', 'Loading files safely']],
+	},
+	{
+		slug: 'slide-masters',
+		title: 'Slide masters, sections and speaker notes from code',
+		description: 'Define slide masters with placeholders, logos and page numbers, group slides in sections, and add speaker notes and transitions with JavaScript.',
+		intro: 'A slide master holds what every slide shares: background, logo, page number and placeholders. Define it once, and every slide which names it follows.',
+		sources: [['README.md', 'Slide masters'], ['README.md', 'Sections, notes and slide options'], ['README.md', 'Presentation settings']],
+	},
+	{
+		slug: 'export',
+		title: 'Save, download or stream a .pptx file from Node.js and the browser',
+		description: 'Write a PowerPoint file to disk, send it from a server as a stream or buffer, or let people download it in the browser. Also: what PPTForge does not do.',
+		intro: 'The same script saves a file in Node.js and starts a download in the browser. A server can send the presentation without writing it to disk.',
+		sources: [['README.md', 'Exporting'], ['README.md', 'Limitations']],
+	},
+	{
 		slug: 'brand',
 		title: 'Brand PowerPoint presentations from code',
 		description: 'Keep your colours, fonts and logos in one brand folder, check their contrast, and build every PowerPoint deck from it with PPTForge.',
